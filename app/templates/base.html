@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Smart Attendance Predictor{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="sidebar">
+        <div class="brand">
+            <span class="brand-icon">📊</span>
+            <div>
+                <h1>Smart Attendance</h1>
+                <p>MySQL + ML Predictor</p>
+            </div>
+        </div>
+        <ul class="nav-links">
+            <li><a href="{{ url_for('dashboard.index') }}" class="{% if request.endpoint == 'dashboard.index' %}active{% endif %}">Dashboard</a></li>
+            <li><a href="{{ url_for('students.list_students') }}" class="{% if request.endpoint and 'students' in request.endpoint %}active{% endif %}">Students</a></li>
+            <li><a href="{{ url_for('students.list_subjects') }}" class="{% if request.endpoint == 'students.list_subjects' %}active{% endif %}">Subjects</a></li>
+            <li><a href="{{ url_for('attendance.index') }}" class="{% if request.endpoint and 'attendance' in request.endpoint and request.endpoint != 'attendance.performance' %}active{% endif %}">Attendance</a></li>
+            <li><a href="{{ url_for('attendance.performance') }}" class="{% if request.endpoint == 'attendance.performance' %}active{% endif %}">Performance</a></li>
+            <li><a href="{{ url_for('predictions.index') }}" class="{% if request.endpoint and 'predictions' in request.endpoint %}active{% endif %}">Predictions</a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <span class="db-badge">{{ config.get('DATABASE_BACKEND', 'db')|upper }} Database</span>
+        </div>
+    </nav>
+
+    <main class="content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="flash flash-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

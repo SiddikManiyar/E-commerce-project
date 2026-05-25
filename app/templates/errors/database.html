@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Database Error{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <h2>Database connection failed</h2>
+    <p>Backend: <strong>{{ backend }}</strong></p>
+</header>
+
+<div class="card">
+    <p style="color:#991b1b; margin-bottom:1rem;">{{ error }}</p>
+
+    <h3>Fix — MySQL (recommended)</h3>
+    <ol class="info-list" style="list-style:decimal; padding-left:1.25rem;">
+        <li>Ensure MySQL is running: <code>Get-Service MySQL80</code></li>
+        <li>Add your root password to <code>.env</code>: <code>MYSQL_ROOT_PASSWORD=...</code></li>
+        <li>Run: <code>python scripts\setup_mysql.py</code></li>
+        <li>Run: <code>python scripts\init_db.py</code> and <code>python scripts\seed_data.py</code></li>
+        <li>Set <code>USE_SQLITE=false</code> in <code>.env</code> and restart the app</li>
+    </ol>
+
+    <h3 style="margin-top:1.5rem;">Or use SQLite (quick local dev)</h3>
+    <p>In <code>.env</code> set:</p>
+    <pre style="background:#f1f5f9;padding:1rem;border-radius:8px;">USE_SQLITE=true
+AUTO_FALLBACK_SQLITE=true</pre>
+    <p>Then run <code>python scripts\bootstrap.py</code> and restart.</p>
+
+    <a href="{{ url_for('dashboard.index') }}" class="btn btn-primary" style="margin-top:1rem;">Retry</a>
+</div>
+{% endblock %}

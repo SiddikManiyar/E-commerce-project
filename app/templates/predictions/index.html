@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}ML Predictions{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <h2>ML Predictions</h2>
+    <div class="header-actions">
+        <form action="{{ url_for('predictions.train_model') }}" method="POST" style="display:inline">
+            <button type="submit" class="btn btn-secondary">Retrain Model</button>
+        </form>
+    </div>
+</header>
+
+<div class="grid-2">
+    <div class="card form-card">
+        <h3>Run Prediction</h3>
+        <form method="POST" action="{{ url_for('predictions.run_prediction') }}" class="form">
+            <div class="form-group">
+                <label for="student_id">Student (optional — leave blank for all)</label>
+                <select id="student_id" name="student_id">
+                    <option value="">All students</option>
+                    {% for s in students %}
+                    <option value="{{ s.id }}">{{ s.full_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="subject_id">Subject</label>
+                <select id="subject_id" name="subject_id">
+                    <option value="">All subjects</option>
+                    {% for sub in subjects %}
+                    <option value="{{ sub.id }}">{{ sub.subject_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Run Prediction</button>
+        </form>
+        <p class="hint">Uses Random Forest on attendance %, internal marks, and assignment scores.</p>
+    </div>
+
+    <div class="card">
+        <h3>How it works</h3>
+        <ul class="info-list">
+            <li>Data is read from <strong>{{ config.get('DATABASE_BACKEND', 'mysql')|upper }}</strong> (attendance + performance tables)</li>
+            <li>ML model predicts: <span class="badge badge-pass">pass</span> <span class="badge badge-at_risk">at_risk</span> <span class="badge badge-fail">fail</span></li>
+            <li>Risk levels: low, medium, high based on attendance threshold (75%)</li>
+            <li>Download PDF reports per student from the Students page</li>
+        </ul>
+    </div>
+</div>
+
+<div class="card" style="margin-top: 1.5rem">
+    <h3>Prediction Results</h3>
+    {% if predictions %}
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Student</th>
+                <th>Subject</th>
+                <th>Attendance</th>
+                <th>Outcome</th>
+                <th>Risk</th>
+                <th>Confidence</th>
+                <th>Recommendation</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in predictions %}
+            <tr>
+                <td>{{ p.student.full_name }}</td>
+                <td>{{ p.subject.subject_name }}</td>
+                <td>{{ "%.1f"|format(p.attendance_percentage|float) }}%</td>
+                <td><span class="badge badge-{{ p.predicted_outcome }}">{{ p.predicted_outcome }}</span></td>
+                <td><span class="badge badge-risk-{{ p.risk_level }}">{{ p.risk_level }}</span></td>
+                <td>{{ "%.1f"|format(p.confidence|float) }}%</td>
+                <td class="rec-cell">{{ p.recommendation }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="empty-state">No predictions yet. Mark attendance and enter marks, then run predictions.</p>
+    {% endif %}
+</div>
+{% endblock %}

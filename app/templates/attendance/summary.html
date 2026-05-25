@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Attendance Summary{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <h2>Attendance Summary</h2>
+    <p>{{ student.full_name }} — {{ subject.subject_name }}</p>
+</header>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <span class="stat-label">Attendance %</span>
+        <span class="stat-value">{{ summary.percentage }}%</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Present</span>
+        <span class="stat-value">{{ summary.present }}</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Absent</span>
+        <span class="stat-value">{{ summary.absent }}</span>
+    </div>
+    <div class="stat-card {% if summary.percentage < 75 %}stat-danger{% endif %}">
+        <span class="stat-label">Classes needed for 75%</span>
+        <span class="stat-value">{{ summary.classes_needed_for_75 }}</span>
+    </div>
+</div>
+{% endblock %}

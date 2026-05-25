@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Smart Attendance Predictor{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <h2>Dashboard</h2>
+    <p>Overview of students, attendance, and ML risk predictions</p>
+</header>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <span class="stat-label">Total Students</span>
+        <span class="stat-value">{{ stats.total_students }}</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Subjects</span>
+        <span class="stat-value">{{ stats.total_subjects }}</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Attendance Records</span>
+        <span class="stat-value">{{ stats.total_attendance_records }}</span>
+    </div>
+    <div class="stat-card stat-danger">
+        <span class="stat-label">High Risk Students</span>
+        <span class="stat-value">{{ stats.high_risk_count }}</span>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>Recent Predictions</h3>
+        <form action="{{ url_for('predictions.run_prediction') }}" method="POST" style="display:inline">
+            <button type="submit" class="btn btn-primary">Run All Predictions</button>
+        </form>
+    </div>
+    {% if recent_predictions %}
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Student</th>
+                <th>Subject</th>
+                <th>Attendance</th>
+                <th>Outcome</th>
+                <th>Risk</th>
+                <th>Confidence</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in recent_predictions %}
+            <tr>
+                <td>{{ p.student.full_name }}</td>
+                <td>{{ p.subject.subject_name }}</td>
+                <td>{{ "%.1f"|format(p.attendance_percentage|float) }}%</td>
+                <td><span class="badge badge-{{ p.predicted_outcome }}">{{ p.predicted_outcome }}</span></td>
+                <td><span class="badge badge-risk-{{ p.risk_level }}">{{ p.risk_level }}</span></td>
+                <td>{{ "%.1f"|format(p.confidence|float) }}%</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="empty-state">No predictions yet. Add students, mark attendance, then run predictions.</p>
+    {% endif %}
+</div>
+{% endblock %}
